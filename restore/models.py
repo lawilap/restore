@@ -8,12 +8,18 @@ CACHE = Path(os.environ.get("RESTORE_CACHE", Path.home() / ".cache" / "restore")
 
 GH = "https://github.com/xinntao/Real-ESRGAN/releases/download/"
 REGISTRY = {
-    "anime6b": GH + "v0.2.2.4/RealESRGAN_x4plus_anime_6B.pth",
+    # name: (url, license, what it's good at)
+    "anime6b": (GH + "v0.2.2.4/RealESRGAN_x4plus_anime_6B.pth", "BSD-3-Clause",
+                "comics, manga, line art, printed illustrations"),
+    "x4plus": (GH + "v0.1.0/RealESRGAN_x4plus.pth", "BSD-3-Clause",
+               "photos, mixed real-world images"),
+    "general": (GH + "v0.2.5.0/realesr-general-x4v3.pth", "BSD-3-Clause",
+                "scanned documents and books; small and fast"),
 }
 
 
 def weights(name):
-    url = REGISTRY[name]
+    url = REGISTRY[name][0]
     dst = CACHE / url.rsplit("/", 1)[1]
     if not dst.exists():
         CACHE.mkdir(parents=True, exist_ok=True)

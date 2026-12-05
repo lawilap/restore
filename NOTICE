@@ -4,4 +4,5 @@ Copyright 2026 lawilap
 This product includes software developed by lawilap
 (https://github.com/lawilap/restore).
 
-Model weights downloaded at run time are not part of this product and carry their own licenses.
+Model weights downloaded at run time are not part of this product and carry their own
+licenses (see the Models table in README.md).

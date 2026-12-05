@@ -10,6 +10,18 @@ pip install git+https://github.com/lawilap/restore
 restore run ./scans -o ./restored
 ```
 
-The model weights (~18 MB) download on first use to `~/.cache/restore`.
+## Models
+
+| Name | Good for | License |
+|------|----------|---------|
+| anime6b (default) | comics, manga, line art, printed illustration | BSD-3 |
+| x4plus | photos | BSD-3 |
+| general | scanned documents and books, fast | BSD-3 |
+
+```bash
+restore run ./family-photos -o ./out -m x4plus
+```
+
+Weights download on first use to `~/.cache/restore`.
 
 Works on CPU too, just slowly.
