@@ -5,6 +5,9 @@ Upscale a whole folder of old scans or comic pages in one go, on your own GPU.
 Chat assistants are great at cleaning up one image. I had a few thousand pages, so this runs
 Real-ESRGAN (the anime 6B model, which suits printed line art) over every image in a folder.
 
+![Before and after on a 1940s public-domain comic page](docs/before_after.webp)
+<sub>Left: the original scan, enlarged. Right: `restore run` with the default model.</sub>
+
 ```bash
 pip install git+https://github.com/lawilap/restore
 restore run ./scans -o ./restored
@@ -25,3 +28,8 @@ restore run ./family-photos -o ./out -m x4plus
 Weights download on first use to `~/.cache/restore`.
 
 Works on CPU too, just slowly.
+
+## Sample images
+
+`samples/` holds public-domain comic pages from Wikimedia Commons, listed in
+[samples/SOURCES.md](samples/SOURCES.md). Try `restore run samples -o out`.
