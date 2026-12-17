@@ -25,7 +25,7 @@ def run(inputs, out, model="anime6b"):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     for src in find_images(inputs):
-        img = np.asarray(Image.open(src))
+        img = np.asarray(Image.open(src).convert("RGB"))  # grayscale, palette and RGBA scans
         Image.fromarray(models.upscale(img, model)).save(out / (src.stem + ".png"))
         print("done", src.name)
 
