@@ -13,8 +13,8 @@ pip install git+https://github.com/lawilap/restore
 restore run ./scans -o ./restored
 ```
 
-Reads single images, folders of images, and **CBZ / CBR / ZIP / RAR** archives. Archives come out
-as CBZ with pages in reading order (`page9` before `page10`, which plain sorting gets wrong).
+Reads single images, folders of images, and **CBZ / CBR / ZIP / RAR** archives and **PDFs**. Archives and PDFs
+come out as CBZ with pages in reading order (`page9` before `page10`, which plain sorting gets wrong).
 Output is WebP by default; `--format png` or `jpg` if you prefer.
 
 ## Models

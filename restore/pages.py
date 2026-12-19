@@ -1,4 +1,4 @@
-"""Read pages from images, folders, CBZ/ZIP and CBR/RAR; write results."""
+"""Read pages from images, folders, CBZ/ZIP, CBR/RAR and PDF; write results."""
 import io, re, zipfile
 from pathlib import Path
 
@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image
 
 IMG_EXT = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff", ".gif"}
-ARCHIVE_EXT = {".cbz", ".zip", ".cbr", ".rar"}
+ARCHIVE_EXT = {".cbz", ".zip", ".cbr", ".rar", ".pdf"}
 
 
 def natural_key(s):
@@ -22,6 +22,8 @@ def kind(path):
         return "zip"
     if ext in {".cbr", ".rar"}:
         return "rar"
+    if ext == ".pdf":
+        return "pdf"
     if ext in IMG_EXT:
         return "image"
     return None
@@ -54,12 +56,25 @@ def read_pages(path):
         with rarfile.RarFile(p) as z:
             for n in sorted((n for n in z.namelist() if Path(n).suffix.lower() in IMG_EXT), key=natural_key):
                 yield n, _rgb(z.read(n))
+    elif k == "pdf":
+        import pymupdf
+        doc = pymupdf.open(p)
+        for i, pg in enumerate(doc):
+            imgs = pg.get_images(full=True)
+            # Scanned PDFs: take the embedded page image as-is (no resampling loss).
+            # Anything else (text/vector pages): render at 200 dpi.
+            big = max(imgs, key=lambda m: m[2] * m[3]) if imgs else None
+            if big and big[2] * big[3] >= 0.5 * (pg.rect.width * pg.rect.height):
+                yield f"{i + 1:04d}.png", _rgb(doc.extract_image(big[0])["image"])
+            else:
+                yield f"{i + 1:04d}.png", np.asarray(Image.frombytes(
+                    "RGB", *(lambda pm: ((pm.width, pm.height), pm.samples))(pg.get_pixmap(dpi=200))))
     else:
         raise ValueError(f"unsupported input: {p}")
 
 
 def find_inputs(paths):
-    """A folder of archives means each archive is a separate input;
+    """Expand CLI arguments: a folder of archives/PDFs means each one is a separate input;
     a folder of plain images is one input (one book, one album)."""
     out = []
     for a in map(Path, paths):
@@ -84,7 +99,7 @@ def encode(arr, fmt="webp", quality=92):
 
 
 def output_path(src, out_dir, fmt="webp"):
-    """image -> image; folder -> folder; archive -> .cbz"""
+    """image -> image; folder -> folder; archive/pdf -> .cbz"""
     src, out_dir = Path(src), Path(out_dir)
     k = kind(src)
     if k == "image":

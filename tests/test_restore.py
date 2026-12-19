@@ -35,6 +35,18 @@ def test_folder_of_archives_is_one_input_each(tmp_path):
     assert [p.name for p in pages.find_inputs([tmp_path])] == ["vol1.cbz", "vol2.cbz", "vol10.cbz"]
 
 
+def test_pdf_pages_in_order(tmp_path):
+    import pymupdf
+    doc = pymupdf.open()
+    for i in range(2):
+        pg = doc.new_page(width=200, height=280)
+        pg.insert_text((40, 140), f"page {i + 1}", fontsize=24)
+    doc.save(tmp_path / "scan.pdf")
+    got = list(pages.read_pages(tmp_path / "scan.pdf"))
+    assert [n for n, _ in got] == ["0001.png", "0002.png"]
+    assert got[0][1].ndim == 3
+
+
 @pytest.mark.slow
 def test_run_writes_4x_cbz(tmp_path):
     src = _cbz(tmp_path, n=1)

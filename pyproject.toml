@@ -1,11 +1,11 @@
 [project]
 name = "restore"
 version = "0.1.0"
-description = "Upscale whole folders of scans, comics and photos with Real-ESRGAN, including CBZ/CBR archives."
+description = "Upscale whole folders of scans, comics and photos with Real-ESRGAN, including CBZ/CBR archives and PDFs."
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.10"
-dependencies = ["torch", "spandrel>=0.4", "numpy", "pillow"]
+dependencies = ["torch", "spandrel>=0.4", "numpy", "pillow", "pymupdf"]
 
 [project.optional-dependencies]
 rar = ["rarfile"]
