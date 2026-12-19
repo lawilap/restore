@@ -1,14 +1,15 @@
 [project]
 name = "restore"
 version = "0.1.0"
-description = "Upscale whole folders of scans and comics with Real-ESRGAN."
+description = "Upscale whole folders of scans, comics and photos with Real-ESRGAN, including CBZ/CBR archives."
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.10"
 dependencies = ["torch", "spandrel>=0.4", "numpy", "pillow"]
 
 [project.optional-dependencies]
-dev = ["pytest"]
+rar = ["rarfile"]
+dev = ["pytest", "opencv-python-headless"]
 
 [project.scripts]
 restore = "restore.cli:main"

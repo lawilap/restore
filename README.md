@@ -13,6 +13,10 @@ pip install git+https://github.com/lawilap/restore
 restore run ./scans -o ./restored
 ```
 
+Reads single images, folders of images, and **CBZ / CBR / ZIP / RAR** archives. Archives come out
+as CBZ.
+Output is WebP by default; `--format png` or `jpg` if you prefer.
+
 ## Models
 
 | Name | Good for | License |

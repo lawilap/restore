@@ -1,20 +1,38 @@
-"""CPU-only tests; nothing here downloads a model unless marked slow."""
+"""CPU-only tests with synthetic pages; nothing here downloads a model unless marked slow."""
+import zipfile
+
+import cv2
 import numpy as np
 import pytest
 from PIL import Image
 
-from restore import cli
+from restore import cli, pages
 
 
-def test_find_images_skips_other_files(tmp_path):
-    for n in ["b.png", "a.jpg", "notes.txt"]:
-        (tmp_path / n).write_bytes(b"x")
-    assert [p.name for p in cli.find_images([tmp_path])] == ["a.jpg", "b.png"]
+def _page(text="HELLO", w=300, h=400):
+    img = np.full((h, w, 3), 235, np.uint8)
+    cv2.putText(img, text, (20, 200), cv2.FONT_HERSHEY_SIMPLEX, 1.6, (10, 10, 10), 3)
+    cv2.rectangle(img, (10, 10), (w - 10, h - 10), (0, 0, 0), 3)
+    return img
+
+
+def _cbz(path, n=3, ext=".cbz"):
+    p = path / f"book{ext}"
+    with zipfile.ZipFile(p, "w") as z:
+        for i in [10, 9, 1][:n]:
+            z.writestr(f"p{i}.png", pages.encode(_page(f"P{i}"), "png"))
+    return p
+
+
+def test_folder_of_archives_is_one_input_each(tmp_path):
+    for i in (2, 3, 1):
+        (tmp_path / f"vol{i}.cbz").write_bytes(b"")
+    assert [p.name for p in pages.find_inputs([tmp_path])] == ["vol1.cbz", "vol2.cbz", "vol3.cbz"]
 
 
 @pytest.mark.slow
-def test_run_writes_4x_rgb(tmp_path):
-    Image.fromarray(np.full((40, 30), 200, np.uint8)).save(tmp_path / "gray.png")  # grayscale input
-    cli.run([tmp_path / "gray.png"], tmp_path / "out", "general")
-    out = np.asarray(Image.open(tmp_path / "out" / "gray.png"))
-    assert out.shape == (160, 120, 3)
+def test_run_writes_4x_cbz(tmp_path):
+    src = _cbz(tmp_path, n=1)
+    cli.run([src], tmp_path / "out", "general", "png")
+    with zipfile.ZipFile(tmp_path / "out" / "book.cbz") as z:
+        assert np.asarray(Image.open(z.open("0001.png"))).shape == (1600, 1200, 3)
