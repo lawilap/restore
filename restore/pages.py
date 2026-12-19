@@ -1,5 +1,5 @@
 """Read pages from images, folders, CBZ/ZIP and CBR/RAR; write results."""
-import io, zipfile
+import io, re, zipfile
 from pathlib import Path
 
 import numpy as np
@@ -7,6 +7,10 @@ from PIL import Image
 
 IMG_EXT = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff", ".gif"}
 ARCHIVE_EXT = {".cbz", ".zip", ".cbr", ".rar"}
+
+
+def natural_key(s):
+    return [int(t) if t.isdigit() else t.lower() for t in re.split(r"(\d+)", str(s))]
 
 
 def kind(path):
@@ -29,18 +33,18 @@ def _rgb(data):
 
 
 def read_pages(path):
-    """Yield (page_name, RGB uint8 array) in sorted order."""
+    """Yield (page_name, RGB uint8 array) in reading order (natural sort: p9 before p10)."""
     p, k = Path(path), kind(path)
     if k == "image":
         yield p.name, _rgb(p)
     elif k == "dir":
         for f in sorted((f for f in p.rglob("*") if f.suffix.lower() in IMG_EXT),
-                        key=lambda f: str(f.relative_to(p)).lower()):
+                        key=lambda f: natural_key(f.relative_to(p))):
             yield f.relative_to(p).as_posix(), _rgb(f)
     elif k == "zip":
         with zipfile.ZipFile(p) as z:
             for n in sorted((n for n in z.namelist() if Path(n).suffix.lower() in IMG_EXT
-                             and not n.startswith("__MACOSX")), key=lambda n: str(n).lower()):
+                             and not n.startswith("__MACOSX")), key=natural_key):
                 yield n, _rgb(z.read(n))
     elif k == "rar":
         try:
@@ -48,7 +52,7 @@ def read_pages(path):
         except ImportError:
             raise SystemExit("RAR archive: pip install rarfile, and install unrar or 7-Zip")
         with rarfile.RarFile(p) as z:
-            for n in sorted((n for n in z.namelist() if Path(n).suffix.lower() in IMG_EXT), key=lambda n: str(n).lower()):
+            for n in sorted((n for n in z.namelist() if Path(n).suffix.lower() in IMG_EXT), key=natural_key):
                 yield n, _rgb(z.read(n))
     else:
         raise ValueError(f"unsupported input: {p}")
@@ -60,7 +64,7 @@ def find_inputs(paths):
     out = []
     for a in map(Path, paths):
         if a.is_dir():
-            subs = sorted((f for f in a.iterdir() if f.is_file() and f.suffix.lower() in ARCHIVE_EXT), key=lambda n: str(n).lower())
+            subs = sorted((f for f in a.iterdir() if f.is_file() and f.suffix.lower() in ARCHIVE_EXT), key=natural_key)
             out += subs if subs else [a]
         else:
             out.append(a)

@@ -24,10 +24,15 @@ def _cbz(path, n=3, ext=".cbz"):
     return p
 
 
+def test_natural_page_order(tmp_path):
+    p = _cbz(tmp_path)
+    assert [n for n, _ in pages.read_pages(p)] == ["p1.png", "p9.png", "p10.png"]
+
+
 def test_folder_of_archives_is_one_input_each(tmp_path):
-    for i in (2, 3, 1):
+    for i in (2, 10, 1):
         (tmp_path / f"vol{i}.cbz").write_bytes(b"")
-    assert [p.name for p in pages.find_inputs([tmp_path])] == ["vol1.cbz", "vol2.cbz", "vol3.cbz"]
+    assert [p.name for p in pages.find_inputs([tmp_path])] == ["vol1.cbz", "vol2.cbz", "vol10.cbz"]
 
 
 @pytest.mark.slow
