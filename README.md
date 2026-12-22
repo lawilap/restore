@@ -31,7 +31,9 @@ restore run ./family-photos -o ./out -m x4plus
 
 Weights download on first use to `~/.cache/restore`.
 
-Works on CPU too, just slowly.
+Large pages are processed in overlapping tiles blended with feathered edges, so a 4,000-pixel page
+fits in 8 GB of VRAM with no visible seams. Works on CPU too,
+just slowly (`--device cpu`).
 
 ## Sample images
 

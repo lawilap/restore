@@ -48,6 +48,17 @@ def test_pdf_pages_in_order(tmp_path):
 
 
 @pytest.mark.slow
+def test_upscale_shape_and_no_seams():
+    from restore import models
+    img = _page(w=500, h=420)
+    out = models.upscale(img, "general", "cpu", tile=128, overlap=16)
+    assert out.shape == (1680, 2000, 3)
+    # a flat background area spanning tile borders must stay flat (no seam lines)
+    band = out[100:140, 80:1920].astype(int)
+    assert band.std() < 6
+
+
+@pytest.mark.slow
 def test_run_writes_4x_cbz(tmp_path):
     src = _cbz(tmp_path, n=1)
     cli.run([src], tmp_path / "out", "general", "png")
