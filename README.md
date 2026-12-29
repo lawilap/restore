@@ -17,6 +17,9 @@ Reads single images, folders of images, and **CBZ / CBR / ZIP / RAR** archives a
 come out as CBZ with pages in reading order (`page9` before `page10`, which plain sorting gets wrong).
 Output is WebP by default; `--format png` or `jpg` if you prefer.
 
+Each output is written under a temporary name and renamed when complete, so stopping halfway
+never leaves a file that looks finished.
+
 ## Models
 
 | Name | Good for | License |

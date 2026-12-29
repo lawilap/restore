@@ -110,14 +110,18 @@ def output_path(src, out_dir, fmt="webp"):
 
 
 class Writer:
+    """Writes to a temp name and renames on close, so an interrupted run never leaves a
+    half-written file that a resume would mistake for finished."""
+
     def __init__(self, dst, fmt="webp", quality=92):
         self.dst, self.fmt, self.q = Path(dst), fmt, quality
         self.dst.parent.mkdir(parents=True, exist_ok=True)
-        self.zip = zipfile.ZipFile(self.dst, "w", zipfile.ZIP_STORED) if self.dst.suffix == ".cbz" else None
+        self.tmp = self.dst.with_name(self.dst.name + ".part")
+        self.zip = zipfile.ZipFile(self.tmp, "w", zipfile.ZIP_STORED) if self.dst.suffix == ".cbz" else None
         self.single = self.dst.suffix.lower() in IMG_EXT and not self.zip
         self.n = 0
         if not self.zip and not self.single:
-            self.dst.mkdir(parents=True, exist_ok=True)
+            self.tmp.mkdir(parents=True, exist_ok=True)
 
     def add(self, name, arr):
         data = encode(arr, self.fmt, self.q)
@@ -125,12 +129,13 @@ class Writer:
         if self.zip:
             self.zip.writestr(f"{self.n:04d}.{self.fmt}", data)
         elif self.single:
-            self.dst.write_bytes(data)
+            self.tmp.write_bytes(data)
         else:
-            f = self.dst / (str(Path(name).with_suffix("." + self.fmt)))
+            f = self.tmp / (str(Path(name).with_suffix("." + self.fmt)))
             f.parent.mkdir(parents=True, exist_ok=True)
             f.write_bytes(data)
 
     def close(self):
         if self.zip:
             self.zip.close()
+        self.tmp.replace(self.dst)

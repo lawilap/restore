@@ -35,6 +35,17 @@ def test_folder_of_archives_is_one_input_each(tmp_path):
     assert [p.name for p in pages.find_inputs([tmp_path])] == ["vol1.cbz", "vol2.cbz", "vol10.cbz"]
 
 
+def test_writer_is_atomic(tmp_path):
+    src = _cbz(tmp_path)
+    dst = pages.output_path(src, tmp_path / "out")
+    w = pages.Writer(dst, "png")
+    for n, img in pages.read_pages(src):
+        assert not dst.exists()  # only the .part exists until close
+        w.add(n, img)
+    w.close()
+    assert dst.exists() and not dst.with_name(dst.name + ".part").exists()
+
+
 def test_pdf_pages_in_order(tmp_path):
     import pymupdf
     doc = pymupdf.open()
