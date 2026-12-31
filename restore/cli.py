@@ -1,5 +1,6 @@
 """restore: upscale scans, comics and photos in bulk.
 
+  restore run INPUT... -o OUT                    (re-run to resume)
   restore run INPUT... -o OUT [-m MODEL] [--format webp|png|jpg] [--device cuda|cpu]
   restore models
 """
@@ -11,6 +12,9 @@ from . import models, pages
 def run(inputs, out, model="anime6b", fmt="webp", device=None, log=print):
     for src in pages.find_inputs(inputs):
         dst = pages.output_path(src, out, fmt)
+        if dst.exists():
+            log(f"skip (exists) {dst.name}")
+            continue
         t, n = time.time(), 0
         w = pages.Writer(dst, fmt)
         for name, img in pages.read_pages(src):

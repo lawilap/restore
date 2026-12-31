@@ -10,7 +10,7 @@ Real-ESRGAN (the anime 6B model, which suits printed line art) over every image 
 
 ```bash
 pip install git+https://github.com/lawilap/restore
-restore run ./scans -o ./restored
+restore run ./scans -o ./restored    # safe to stop; re-run to resume
 ```
 
 Reads single images, folders of images, and **CBZ / CBR / ZIP / RAR** archives and **PDFs**. Archives and PDFs
@@ -18,7 +18,7 @@ come out as CBZ with pages in reading order (`page9` before `page10`, which plai
 Output is WebP by default; `--format png` or `jpg` if you prefer.
 
 Each output is written under a temporary name and renamed when complete, so stopping halfway
-never leaves a file that looks finished.
+never leaves a file that looks finished. Re-running skips outputs that already exist.
 
 ## Models
 
